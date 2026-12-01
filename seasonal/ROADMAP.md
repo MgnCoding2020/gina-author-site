@@ -7,9 +7,9 @@ unless noted — this is the plan to walk the author through before fall work st
 
 | Season    | Start        | End               | Status |
 |-----------|--------------|-------------------|--------|
-| Halloween | 2026-10-06   | 2026-11-05        | **Live** |
-| Fall      | 2026-11-06   | 2026-12-10        | Planned below |
-| Winter    | 2026-12-10   | late Jan 2027 (TBD exact date) | To be road-mapped after fall ships |
+| Halloween | 2026-10-06   | 2026-11-05        | Ended |
+| Fall      | 2026-11-06   | 2026-12-10        | **Live** |
+| Winter    | 2026-12-11   | 2027-02-20        | In build |
 
 Next year (2027) the plan is to restructure so fall runs from September, with
 Halloween carved out as a short overlay in the middle of fall's range, then back
@@ -83,8 +83,10 @@ something the author's already seen):**
 
 ## Winter
 
-Not road-mapped yet — pick this up once fall has shipped and had a chance to be
-seen running. End date (late Jan, exact day TBD) to be nailed down then too.
+Runs 2026-12-11 through 2027-02-20 (starts the day after fall's last day).
+Concept: snowfall + a lights trim as ambient layers, plus a Selena & Buttons
+snowman-building scene. The working build notes live in `.claude/CLAUDE.md`
+(local only), and the decisions made in conversation override them.
 
 ## Process
 
@@ -99,6 +101,5 @@ there's an explicit go-ahead.
 - Card border decor treatment (corner accent vs. top-edge garland) — prototype
   first, decide from there.
 - Final 2 of 6 fall matching-set icons.
-- Winter decor concept and exact end date.
 - 2027 calendar restructure (Sept-start fall with a Halloween overlay) — revisit
   well ahead of next October.

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="26" viewBox="0 0 150 26">
+  <!-- Glow for the red and gold bulbs (twinkles with -b out of step). -->
+  <g>
+    <defs>
+      <radialGradient id="g0"><stop offset="0" stop-color="#ff8a7a" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a7a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g2"><stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="25" cy="18" r="9" fill="url(#g0)"/>
+    <circle cx="125" cy="18" r="9" fill="url(#g2)"/>
+  </g>
+</svg>

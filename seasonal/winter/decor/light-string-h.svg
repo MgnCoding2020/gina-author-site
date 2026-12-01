@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="26" viewBox="0 0 150 26">
+  <!-- Wire sags between hooks every 50px; one bulb per sag. -->
+  <g>
+    <path d="M0 3Q25 17 50 3T100 3T150 3" fill="none" stroke="#4a5d72" stroke-width="1.6"/>
+    <rect x="22.8" y="8.5" width="4.4" height="4.5" rx="1" fill="#3d4c5e"/>
+    <path d="M21.6 13Q20.4 19.5 25 23.5Q29.6 19.5 28.4 13Z" fill="#c8473d" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>
+    <ellipse cx="23.7" cy="16.5" rx="1" ry="2.2" fill="#fff" opacity=".6"/>
+    <rect x="72.8" y="8.5" width="4.4" height="4.5" rx="1" fill="#3d4c5e"/>
+    <path d="M71.6 13Q70.4 19.5 75 23.5Q79.6 19.5 78.4 13Z" fill="#8fbbe6" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>
+    <ellipse cx="73.7" cy="16.5" rx="1" ry="2.2" fill="#fff" opacity=".6"/>
+    <rect x="122.8" y="8.5" width="4.4" height="4.5" rx="1" fill="#3d4c5e"/>
+    <path d="M121.6 13Q120.4 19.5 125 23.5Q129.6 19.5 128.4 13Z" fill="#e2b54a" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>
+    <ellipse cx="123.7" cy="16.5" rx="1" ry="2.2" fill="#fff" opacity=".6"/>
+  </g>
+</svg>
