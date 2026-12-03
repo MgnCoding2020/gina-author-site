@@ -1,0 +1,319 @@
+/* Snow Playground pop-up (loaded on demand with playground.js). Shares the
+   look of the site's PDF preview pop-up: dark blurred backdrop, cream panel. */
+
+.snowpg {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.snowpg.is-open {
+  display: flex;
+}
+
+/* The site's button styles set display, which would override [hidden]. */
+.snowpg [hidden] {
+  display: none !important;
+}
+
+.snowpg-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(46, 42, 37, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+
+.snowpg-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 980px;
+  height: min(90vh, 760px);
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  animation: modalIn 0.25s ease;
+}
+
+.snowpg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--paper-soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.snowpg-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bark-deep);
+}
+
+.snowpg-close {
+  appearance: none;
+  padding: 4px 12px;
+  background: transparent;
+  border: 0;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.snowpg-close:hover {
+  color: var(--bark-deep);
+}
+
+.snowpg-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr);
+}
+
+/* ---- Board ---- */
+
+.snowpg-stage {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #eef3f8;
+}
+
+.snowpg-board {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1086 / 1848;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px rgba(63, 110, 163, 0.25), 0 6px 20px rgba(40, 60, 90, 0.15);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.snowpg-ground {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  bottom: -11%;
+  height: 22%;
+  border-radius: 50%;
+  box-shadow: 0 -3px 12px rgba(120, 160, 205, 0.25);
+}
+
+.snowpg-stars {
+  position: absolute;
+  inset: 0 0 40% 0;
+  /* Three dot layers at unrelated spacings read as scattered stars. */
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 1.2px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0.8px, transparent 1.2px);
+  background-size: 83px 97px, 59px 71px, 37px 43px;
+  background-position: 7px 11px, 41px 29px, 19px 5px;
+}
+
+.snowpg-layer,
+.snowpg-piece {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.snowpg-part {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  pointer-events: auto;
+  -webkit-user-drag: none;
+}
+
+.snowpg-piece:focus {
+  outline: none;
+}
+
+.snowpg-piece.is-selected .snowpg-part,
+.snowpg-piece:focus-visible .snowpg-part {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #3f6ea3);
+}
+
+.snowpg-piece .snowpg-part {
+  cursor: grab;
+}
+
+/* ---- Side panel ---- */
+
+.snowpg-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-left: 1px solid var(--line);
+}
+
+.snowpg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.snowpg-tab {
+  appearance: none;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.snowpg-tab[aria-selected="true"] {
+  background: #3f6ea3;
+  border-color: #3f6ea3;
+  color: #fff;
+}
+
+.snowpg-tray {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: 10px;
+  padding: 4px;
+}
+
+.snowpg-tile {
+  appearance: none;
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.snowpg-tile:hover {
+  transform: translateY(-2px);
+  border-color: #9cc0e4;
+}
+
+.snowpg-tile[aria-pressed="true"] {
+  border-color: #3f6ea3;
+  box-shadow: 0 0 0 3px rgba(63, 110, 163, 0.2);
+}
+
+.snowpg-thumb {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.snowpg-none {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.snowpg-swatch {
+  position: absolute;
+  inset: 6px;
+  border-radius: 6px;
+}
+
+.snowpg-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.snowpg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Secondary actions as light outlined buttons, so "Surprise me!" leads. */
+.snowpg-actions .btn-ghost {
+  background: #fff;
+  color: var(--bark-deep);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.snowpg-actions .btn-ghost:hover {
+  border-color: var(--bark);
+}
+
+.snowpg-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Phones and narrow tablets: full screen, board on top, choices below. */
+@media (max-width: 760px) {
+  .snowpg {
+    padding: 0;
+  }
+  .snowpg-panel {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 100%;
+    border-radius: 0;
+  }
+  .snowpg-header {
+    padding: 10px 14px;
+  }
+  .snowpg-title {
+    font-size: 17px;
+  }
+  .snowpg-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 46%) minmax(0, 1fr);
+  }
+  .snowpg-stage {
+    padding: 10px;
+  }
+  .snowpg-side {
+    padding: 12px 14px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .snowpg-tray {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  }
+  .snowpg-hint {
+    display: none;
+  }
+}

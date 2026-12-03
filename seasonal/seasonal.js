@@ -90,6 +90,12 @@
   if (season.intro) {
     html += '<p class="seasonal-sub">' + season.intro + "</p>";
   }
+  if (season.playground) {
+    html +=
+      '<p class="seasonal-playground-cta"><button type="button" class="btn btn-primary seasonal-playground-open">' +
+      season.playground.label +
+      "</button></p>";
+  }
   html += "</div>";
 
   // Reserved strip for the snowman scene (filled in by the decor code below),
@@ -116,6 +122,43 @@
   }
 
   mount.innerHTML = html;
+
+  // The playground's code, styles and pieces load the first time someone
+  // opens it, so visitors who never do don't download any of it.
+  var playgroundBtn = mount.querySelector(".seasonal-playground-open");
+  if (playgroundBtn) {
+    playgroundBtn.addEventListener("click", function () {
+      var dir = season.playground.dir;
+      if (window.SnowPlayground) {
+        window.SnowPlayground.open({ base: dir, opener: playgroundBtn });
+        return;
+      }
+      var label = playgroundBtn.textContent;
+      playgroundBtn.disabled = true;
+      playgroundBtn.textContent = "Loading…";
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = dir + "playground.css";
+      document.head.appendChild(css);
+      function load(src, next) {
+        var tag = document.createElement("script");
+        tag.src = src;
+        tag.onload = next;
+        tag.onerror = function () {
+          playgroundBtn.disabled = false;
+          playgroundBtn.textContent = "Couldn't load — tap to try again";
+        };
+        document.body.appendChild(tag);
+      }
+      load(dir + "items.js", function () {
+        load(dir + "playground.js", function () {
+          playgroundBtn.disabled = false;
+          playgroundBtn.textContent = label;
+          window.SnowPlayground.open({ base: dir, opener: playgroundBtn });
+        });
+      });
+    });
+  }
 
   }
 

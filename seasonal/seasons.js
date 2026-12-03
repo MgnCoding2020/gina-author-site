@@ -184,6 +184,10 @@ window.SEASONS_CONFIG = {
       label: "Download the full activity pack",
       pdf: "seasonal/winter/activities/activity-pack.pdf",
     },
+    playground: {
+      label: "Build a Snowman",
+      dir: "seasonal/winter/playground/",
+    },
     decor: {
       lightString: true,
       ribbons: true,

@@ -20,3 +20,14 @@ seasonal/winter/decor/snowman-ref/
 # Local tool caches (wrangler dev server, Python)
 node_modules/
 __pycache__/
+
+# Local art checklist (not part of the site)
+ART-REQUESTS.md
+
+art-template-snowman.png
+
+# New playground art drop folder (source images, processed by build-playground.py)
+seasonal/winter/playground-ref/
+
+# Raw playground art drop (sorted into seasonal/winter/playground-ref/ by Claude)
+playground designs/
