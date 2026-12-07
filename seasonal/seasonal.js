@@ -213,10 +213,16 @@
       lightString.style.setProperty("--string-" + o, "url(" + stringArt + "light-string-" + o + ".svg)");
       lightString.style.setProperty("--glow-a-" + o, "url(" + stringArt + "light-glow-a-" + o + ".svg)");
       lightString.style.setProperty("--glow-b-" + o, "url(" + stringArt + "light-glow-b-" + o + ".svg)");
+      lightString.style.setProperty("--pulse-" + o, "url(" + stringArt + "light-pulse-" + o + ".svg)");
     });
     ["top", "bottom", "left", "right"].forEach(function (side) {
       var strip = document.createElement("div");
       strip.className = "seasonal-string-edge seasonal-string-" + side;
+      // Brighter glows that light up a few bulbs at a time as a chase runs
+      // around the trim (seasonal.css).
+      var pulse = document.createElement("span");
+      pulse.className = "seasonal-string-pulse";
+      strip.appendChild(pulse);
       lightString.appendChild(strip);
     });
     if (decor.ribbons) {
