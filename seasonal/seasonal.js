@@ -90,7 +90,10 @@
   if (season.intro) {
     html += '<p class="seasonal-sub">' + season.intro + "</p>";
   }
-  if (season.playground) {
+  // The playground can open later than its season ("start"); a ?season=
+  // preview shows it anytime.
+  var previewing = new URLSearchParams(window.location.search).has("season");
+  if (season.playground && (previewing || !season.playground.start || todayStr() >= season.playground.start)) {
     html +=
       '<p class="seasonal-playground-cta"><button type="button" class="btn btn-primary seasonal-playground-open">' +
       season.playground.label +

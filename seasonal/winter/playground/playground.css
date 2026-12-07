@@ -34,8 +34,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 980px;
-  height: min(90vh, 760px);
+  max-width: 1380px;
+  height: min(94vh, 880px);
   overflow: hidden;
   background: var(--paper);
   border-radius: var(--radius-lg);
@@ -80,7 +80,8 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr);
+  /* The board (about as wide as it is tall) gets most of the room. */
+  grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr);
 }
 
 /* ---- Board ---- */
@@ -90,15 +91,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 10px;
   background: #eef3f8;
 }
 
 .snowpg-board {
+  /* Width and height are set by playground.js (fitBoard) so the board keeps
+     its exact shape in whatever space the pop-up has. */
   position: relative;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1086 / 1848;
+  flex: none;
   overflow: hidden;
   border-radius: var(--radius);
   box-shadow: inset 0 0 0 1px rgba(63, 110, 163, 0.25), 0 6px 20px rgba(40, 60, 90, 0.15);
@@ -148,9 +149,214 @@
   outline: none;
 }
 
+/* Worn pieces cast a soft shadow onto the snowman, so they look like they're
+   on it rather than pasted over it (savePicture draws the same shadow). */
+.snowpg-piece.is-worn .snowpg-part {
+  filter: drop-shadow(0 2px 2px rgba(55, 80, 115, 0.35));
+}
+
+/* Selected: a soft white halo (the dashed frame and buttons show the rest). */
 .snowpg-piece.is-selected .snowpg-part,
 .snowpg-piece:focus-visible .snowpg-part {
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #3f6ea3);
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)) drop-shadow(0 2px 3px rgba(55, 80, 115, 0.35));
+}
+
+/* Hover preview: a faint copy where a pick would go, and the piece it
+   would replace dimmed. */
+.snowpg-piece.is-ghost {
+  opacity: 0.55;
+}
+
+.snowpg-piece.is-ghost .snowpg-part,
+.snowpg-piece.is-leaving .snowpg-part {
+  pointer-events: none;
+}
+
+.snowpg-piece.is-dimmed {
+  opacity: 0.25;
+}
+
+/* A worn piece let go near its spot slides home. */
+.snowpg-piece.is-settling {
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ---- Entrances ---- */
+
+.snowpg-part.fx-pop {
+  animation: snowpg-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.snowpg-part.fx-swap {
+  animation: snowpg-swap 0.3s ease-out both;
+}
+
+.snowpg-part.fx-roll {
+  animation: snowpg-roll 0.75s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+}
+
+.snowpg-part.fx-drop {
+  transform-origin: 50% 100%;
+  animation: snowpg-drop 0.5s ease-in both;
+}
+
+.snowpg-part.fx-squish {
+  transform-origin: 50% 100%;
+  animation: snowpg-squish 0.3s ease-out both;
+}
+
+.snowpg-piece.is-leaving .snowpg-part {
+  animation: snowpg-leave 0.3s ease-in both;
+}
+
+@keyframes snowpg-pop {
+  0% { opacity: 0; transform: scale(0.55); }
+  60% { opacity: 1; transform: scale(1.07); }
+  80% { transform: scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes snowpg-swap {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes snowpg-leave {
+  to { opacity: 0; transform: scale(0.92); }
+}
+
+@keyframes snowpg-roll {
+  0% { opacity: 0; transform: translateX(-90%) rotate(-260deg); }
+  15% { opacity: 1; }
+  82% { transform: translateX(3%) rotate(10deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes snowpg-drop {
+  0% { opacity: 0; transform: translateY(-60%); }
+  25% { opacity: 1; }
+  70% { transform: none; }
+  84% { transform: scale(1.05, 0.92); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes snowpg-squish {
+  0%, 100% { transform: none; }
+  45% { transform: scale(1.03, 0.95); }
+}
+
+/* ---- Selection frame and its + / - / x buttons ---- */
+
+.snowpg-frame {
+  position: absolute;
+  border: 2px dashed rgba(63, 110, 163, 0.75);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.snowpg-tools {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(40, 60, 90, 0.25);
+}
+
+.snowpg-tools button {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: #3f6ea3;
+  cursor: pointer;
+}
+
+.snowpg-tools button:hover {
+  background: #eef3f8;
+}
+
+.snowpg-tools button.is-remove {
+  color: #b0413e;
+}
+
+/* While dragging, the frame and buttons get out of the way. */
+.snowpg.is-dragging .snowpg-frame,
+.snowpg.is-dragging .snowpg-tools {
+  visibility: hidden;
+}
+
+/* ---- Sparkles and snowfall ---- */
+
+.snowpg-fx,
+.snowpg-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowpg-sparkle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: #fff;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 3px rgba(120, 170, 230, 0.9));
+  animation: snowpg-sparkle 0.9s ease-out both;
+}
+
+.snowpg-sparkle.is-gold {
+  background: #ffd76a;
+}
+
+@keyframes snowpg-sparkle {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.4) rotate(90deg); }
+}
+
+.snowpg-flake {
+  position: absolute;
+  inset: 0;
+  animation: snowpg-fall 12s linear infinite;
+}
+
+.snowpg-flake::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 2px rgba(80, 110, 150, 0.35);
+}
+
+@keyframes snowpg-fall {
+  from { transform: translate(0, -3%); }
+  to { transform: translate(var(--drift), 101%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowpg-snow {
+    display: none;
+  }
 }
 
 .snowpg-piece .snowpg-part {
@@ -176,7 +382,10 @@
 
 .snowpg-tab {
   appearance: none;
-  padding: 7px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 6px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
@@ -191,6 +400,17 @@
   background: #3f6ea3;
   border-color: #3f6ea3;
   color: #fff;
+}
+
+.snowpg-tab-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: none;
+}
+
+.snowpg-tab-swatch {
+  border-radius: 50%;
 }
 
 .snowpg-tray {
@@ -235,12 +455,6 @@
   object-fit: contain;
 }
 
-.snowpg-none {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-soft);
-}
 
 .snowpg-swatch {
   position: absolute;
@@ -316,4 +530,14 @@
   .snowpg-hint {
     display: none;
   }
+}
+
+/* A Snowman-tab piece already on the picture twice. */
+.snowpg-tile.is-maxed {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.snowpg-tile.is-maxed:hover {
+  transform: none;
 }

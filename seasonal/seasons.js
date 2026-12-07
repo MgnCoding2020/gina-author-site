@@ -185,6 +185,7 @@ window.SEASONS_CONFIG = {
       pdf: "seasonal/winter/activities/activity-pack.pdf",
     },
     playground: {
+      start: "2026-12-22", // the button appears from this date (previews show it anytime)
       label: "Build a Snowman",
       dir: "seasonal/winter/playground/",
     },
