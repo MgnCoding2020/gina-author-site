@@ -24,6 +24,7 @@ import random
 from pathlib import Path
 
 from fpdf import FPDF
+from PIL import Image
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "fall" / "activities"
 PDF_PATH = OUT_DIR / "_fall-maze-new.pdf"
@@ -116,6 +117,16 @@ def verify_reachable(open_dirs, cols, rows, start, end):
     return end in seen
 
 
+def place_icon(pdf, name, cx, cy, box):
+    """Fit the icon inside a box x box square, keeping its proportions
+    (the icon PNGs aren't square, so forcing w=h=box stretches them)."""
+    with Image.open(ICON_DIR / name) as img:
+        iw, ih = img.size
+    scale = box / max(iw, ih)
+    w, h = iw * scale, ih * scale
+    pdf.image(str(ICON_DIR / name), x=cx - w / 2, y=cy - h / 2, w=w, h=h)
+
+
 def draw_maze_page(pdf, variant, seed):
     cols, rows = variant["cols"], variant["rows"]
     open_dirs = generate_maze(cols, rows, seed=seed)
@@ -172,14 +183,8 @@ def draw_maze_page(pdf, variant, seed):
     ex0 = MAZE_LEFT + end[1] * cell_w + cell_w / 2
     ey0 = MAZE_TOP + end[0] * cell_h + cell_h / 2
 
-    pdf.image(
-        str(ICON_DIR / variant["start_icon"]),
-        x=sx0 - icon_size / 2, y=sy0 - icon_size / 2, w=icon_size, h=icon_size,
-    )
-    pdf.image(
-        str(ICON_DIR / variant["end_icon"]),
-        x=ex0 - icon_size / 2, y=ey0 - icon_size / 2, w=icon_size, h=icon_size,
-    )
+    place_icon(pdf, variant["start_icon"], sx0, sy0, icon_size)
+    place_icon(pdf, variant["end_icon"], ex0, ey0, icon_size)
 
     pdf.set_font("Helvetica", "", 10)
     pdf.set_text_color(130, 120, 110)
