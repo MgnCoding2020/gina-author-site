@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="150" viewBox="0 0 26 150">
+  <!-- Side-edge version of light-glow-a-h.svg. -->
+  <g transform="matrix(0 1 1 0 0 0)">
+    <defs>
+      <radialGradient id="g0"><stop offset="0" stop-color="#ff8a7a" stop-opacity=".95"/><stop offset="1" stop-color="#ff8a7a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g2"><stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="25" cy="18" r="9" fill="url(#g0)"/>
+    <circle cx="125" cy="18" r="9" fill="url(#g2)"/>
+  </g>
+</svg>

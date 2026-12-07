@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+  <!-- Simpler star flake with a round center, same two-tone edge as snowflake-a. -->
+  <g stroke="#7fa3cc" stroke-width="10" stroke-linecap="round">
+    <path d="M0 -42V42M-36.4 -21L36.4 21M-36.4 21L36.4 -21"/>
+  </g>
+  <circle r="13" fill="#f7fbff" stroke="#7fa3cc" stroke-width="4"/>
+  <g stroke="#f7fbff" stroke-width="5" stroke-linecap="round">
+    <path d="M0 -42V42M-36.4 -21L36.4 21M-36.4 21L36.4 -21"/>
+  </g>
+  <g fill="#f7fbff" stroke="#7fa3cc" stroke-width="3">
+    <circle cy="-42" r="5"/>
+    <circle cy="42" r="5"/>
+    <circle cx="-36.4" cy="-21" r="5"/>
+    <circle cx="36.4" cy="21" r="5"/>
+    <circle cx="-36.4" cy="21" r="5"/>
+    <circle cx="36.4" cy="-21" r="5"/>
+  </g>
+</svg>

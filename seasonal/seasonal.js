@@ -92,6 +92,12 @@
   }
   html += "</div>";
 
+  // Reserved strip for the snowman scene (filled in by the decor code below),
+  // so the cards don't jump when the scene's images load.
+  if (season.decor && season.decor.snowmanScene) {
+    html += '<div class="seasonal-scene" aria-hidden="true"></div>';
+  }
+
   if (season.cards && season.cards.length) {
     html += '<div class="card-grid seasonal-card-grid">';
     for (var i = 0; i < season.cards.length; i++) {
@@ -120,8 +126,15 @@
   var DECOR_KEY = "seasonalDecorOff";
   var decorOff = window.localStorage && window.localStorage.getItem(DECOR_KEY) === "1";
 
+  // Decor pieces that swap real page content (not just CSS-hidden overlays)
+  // register here to be told when the toggle flips.
+  var decorListeners = [];
+
   function applyDecorState() {
     document.documentElement.classList.toggle("seasonal-decor-off", decorOff);
+    decorListeners.forEach(function (fn) {
+      fn(decorOff);
+    });
   }
 
   var toggleBtn = document.createElement("button");
@@ -183,6 +196,39 @@
       lights.appendChild(strip);
     });
     document.body.insertBefore(lights, document.body.firstChild);
+  }
+
+  // Light string (winter): wire that sags between hooks with a bulb at the
+  // bottom of each sag, drawn as repeating SVG tiles along each edge, plus
+  // two glow layers that twinkle out of step. Optional ribbon bows sit on
+  // the top corners.
+  if (decor.lightString) {
+    var lightString = document.createElement("div");
+    lightString.className = "seasonal-string";
+    lightString.setAttribute("aria-hidden", "true");
+    // Absolute URLs: these end up inside CSS custom properties, and a
+    // relative url() there would resolve against seasonal.css's folder.
+    var stringArt = new URL("seasonal/" + activeKey + "/decor/", document.baseURI).href;
+    ["h", "v"].forEach(function (o) {
+      lightString.style.setProperty("--string-" + o, "url(" + stringArt + "light-string-" + o + ".svg)");
+      lightString.style.setProperty("--glow-a-" + o, "url(" + stringArt + "light-glow-a-" + o + ".svg)");
+      lightString.style.setProperty("--glow-b-" + o, "url(" + stringArt + "light-glow-b-" + o + ".svg)");
+    });
+    ["top", "bottom", "left", "right"].forEach(function (side) {
+      var strip = document.createElement("div");
+      strip.className = "seasonal-string-edge seasonal-string-" + side;
+      lightString.appendChild(strip);
+    });
+    if (decor.ribbons) {
+      ["left", "right"].forEach(function (side) {
+        var bow = document.createElement("img");
+        bow.className = "seasonal-ribbon seasonal-ribbon-" + side;
+        bow.src = stringArt + "ribbon-bow.svg";
+        bow.alt = "";
+        lightString.appendChild(bow);
+      });
+    }
+    document.body.insertBefore(lightString, document.body.firstChild);
   }
 
   if (decor.overlay) {
@@ -519,6 +565,513 @@
 
   if (decor.cardAccent) {
     document.documentElement.classList.add("seasonal-card-accent");
+  }
+
+  if (decor.snowmanScene) {
+    var sceneStage = document.querySelector(".seasonal-scene");
+    if (sceneStage) startSnowmanScene(sceneStage, "seasonal/" + activeKey + "/decor/");
+  }
+
+  // Selena rolls each snowball in (big, middle, head) and builds a snowman on
+  // a snow pile: the big ball climbs the pile and becomes the base, and she
+  // lifts the other two onto it. The parts pop on, she tosses snow in the
+  // air to celebrate while Buttons watches, the finished scene holds, then
+  // the whole thing resets and plays again. Phones and reduced-motion
+  // visitors get the finished scene standing still (phones add a periodic
+  // snow toss).
+  //
+  // Everything lives in a "world" measured in sprite pixels (the webps are
+  // ~2x their on-screen size, all at one shared scale -- see
+  // process-winter-decor.py); the world is scaled down to fit the stage.
+  function startSnowmanScene(stage, dir) {
+    var WORLD_H = 640; // a little headroom above Selena for the snow toss
+    var B = 173; // snowman base diameter
+    var PUSH_W = 391;
+    var PUSH_HANDS_X = 213; // where a ball's near side meets her mittens, in the pushing frames
+    var PUSH_HANDS_Y = 150; // bottom of her mittens above the ground
+    var LIFT_W = 306;
+    var LIFT_BALL = { x: 252, y: 275 }; // ball in her hands, from left / ground
+    var CELEBRATE_HAND = { x: 0.86, y: 0.93 }; // raised mitten, as a share of the pose
+    var PILE_W = 1.75 * B;
+    var PILE_LIFT = 42; // how far the base sits up on the pile
+    var HOLD_MS = 45000;
+    var COMPACT_WIDTH = 640;
+
+    // Snowman layout, measured against the author's finished-snowman art:
+    // [key, image, width (x B), center x (x B), center height (x B)].
+    // Heights are above the top of the pile. Listed back to front.
+    var PARTS = [
+      ["armLeft", "snowman-arm-left", 0.55, -0.56, 1.4],
+      ["armRight", "snowman-arm-right", 0.55, 0.56, 1.4],
+      ["base", "snowball-big", 1.0, 0, 0.5],
+      ["middle", "snowball-middle", 0.72, 0, 1.26],
+      ["head", "snowball-small", 0.68, 0, 1.88],
+      ["buttons", "snowman-buttons", 0.095, 0.05, 1.13],
+      ["face", "snowman-face", 0.47, 0.01, 1.86],
+      ["nose", "snowman-nose", 0.21, 0.13, 1.88],
+      ["scarf", "snowman-scarf", 0.76, -0.05, 1.25],
+      ["hat", "snowman-hat", 0.64, 0, 2.4]
+    ];
+
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var world = document.createElement("div");
+    world.className = "seasonal-scene-world";
+    stage.appendChild(world);
+
+    var pending = [];
+    function sprite(name, cls, parent) {
+      var img = document.createElement("img");
+      img.alt = "";
+      img.className = "seasonal-scene-sprite" + (cls ? " " + cls : "");
+      img.src = dir + name + ".webp";
+      (parent || world).appendChild(img);
+      pending.push(
+        new Promise(function (resolve) {
+          if (img.complete && img.naturalWidth) resolve();
+          else {
+            img.onload = resolve;
+            img.onerror = resolve;
+          }
+        })
+      );
+      return img;
+    }
+    function mover() {
+      var el = document.createElement("div");
+      el.className = "seasonal-scene-mover";
+      world.appendChild(el);
+      return el;
+    }
+
+    var pile = sprite("snow-pile");
+    var part = {};
+    PARTS.forEach(function (p) {
+      part[p[0]] = sprite(p[1]);
+    });
+
+    // Selena pushing: the rolling ball sits behind her so her mittens
+    // overlap it. Its art is swapped for each of the three balls.
+    var push = mover();
+    var rollBalls = {
+      big: sprite("snowball-big", "seasonal-scene-ball", push),
+      middle: sprite("snowball-middle", "seasonal-scene-ball", push),
+      head: sprite("snowball-small", "seasonal-scene-ball", push)
+    };
+    var pushFrames = [];
+    for (var pf = 1; pf <= 4; pf++) pushFrames.push(sprite("selena-pushing-" + pf, "seasonal-scene-frame", push));
+    var lift = sprite("selena-lift");
+    var scoop = sprite("selena-scoop");
+    var celebrate = sprite("selena-celebrate");
+
+    var trot = mover();
+    var trotFrames = [];
+    for (var bf = 1; bf <= 4; bf++) trotFrames.push(sprite("buttons-trot-right-" + bf, "seasonal-scene-frame", trot));
+    var sit = sprite("buttons-sit");
+    var puff = sprite("snow-pile", "seasonal-scene-fx");
+    var toss = sprite("snow-toss", "seasonal-scene-fx");
+    var flakes = [];
+    for (var fl = 0; fl < 14; fl++) {
+      var flake = document.createElement("span");
+      flake.className = "seasonal-scene-flake";
+      world.appendChild(flake);
+      flakes.push(flake);
+    }
+
+    var layout = {};
+    var timers = [];
+    var cycles = [];
+
+    function at(ms, fn) {
+      timers.push(setTimeout(fn, ms));
+    }
+    function show(el) {
+      el.classList.add("is-on");
+    }
+    function hide(el) {
+      el.classList.remove("is-on");
+    }
+    function place(el, left, bottom, width) {
+      el.style.left = left + "px";
+      el.style.bottom = bottom + "px";
+      if (width) el.style.width = width + "px";
+    }
+    // Flip through animation frames (a walk/trot cycle) until stopped. The
+    // last frame stays up so its mover can cross-fade into the next pose.
+    function cycleFrames(frames, ms) {
+      var i = 0;
+      frames.forEach(hide);
+      show(frames[0]);
+      var id = setInterval(function () {
+        hide(frames[i]);
+        i = (i + 1) % frames.length;
+        show(frames[i]);
+      }, ms);
+      cycles.push(id);
+      return function stop() {
+        clearInterval(id);
+      };
+    }
+
+    function measure() {
+      var k = stage.clientHeight / WORLD_H;
+      var w = stage.clientWidth / k;
+      world.style.width = w + "px";
+      world.style.transform = "scale(" + k + ")";
+      layout.compact = stage.clientWidth < COMPACT_WIDTH;
+      layout.sx = w * (layout.compact ? 0.5 : 0.6); // snowman center
+      place(pile, layout.sx - PILE_W / 2, 0, PILE_W);
+      PARTS.forEach(function (p) {
+        var img = part[p[0]];
+        var pw = p[2] * B;
+        var ph = img.naturalWidth ? (pw * img.naturalHeight) / img.naturalWidth : pw;
+        place(img, layout.sx + p[3] * B - pw / 2, PILE_LIFT + p[4] * B - ph / 2, pw);
+        img.dataset.h = ph;
+      });
+      // Selena stands at the foot of the pile to lift, scoop and celebrate;
+      // those poses share one right-hand edge.
+      layout.liftLeft = layout.sx - PILE_W / 2 + 18 - LIFT_W;
+      var right = layout.liftLeft + LIFT_W;
+      place(lift, layout.liftLeft, 0);
+      place(scoop, right - scoop.naturalWidth, 0);
+      place(celebrate, right - celebrate.naturalWidth, 0);
+      layout.sitLeft = layout.sx + PILE_W / 2 - 30;
+      place(sit, layout.sitLeft, 0);
+    }
+
+    function finishedScene() {
+      show(pile);
+      PARTS.forEach(function (p) {
+        show(part[p[0]]);
+      });
+      show(celebrate);
+      show(sit);
+    }
+
+    function puffAt(cx, bottom, width) {
+      place(puff, cx - width / 2, bottom, width);
+      puff.animate(
+        [
+          { opacity: 0, transform: "scale(0.5)" },
+          { opacity: 0.95, transform: "scale(1)", offset: 0.35 },
+          { opacity: 0, transform: "scale(1.25)" }
+        ],
+        { duration: 750, easing: "ease-out" }
+      );
+    }
+
+    // Celebration: a handful of snow flung up from her raised mitten that
+    // drifts back down, plus a soft burst of powder.
+    function snowToss() {
+      var hx = parseFloat(celebrate.style.left) + celebrate.naturalWidth * CELEBRATE_HAND.x;
+      var hy = celebrate.naturalHeight * CELEBRATE_HAND.y;
+      place(toss, hx - 100, hy - 90, 200);
+      toss.animate(
+        [
+          { opacity: 0, transform: "translateY(40px) scale(0.5)" },
+          { opacity: 1, transform: "translateY(-10px) scale(1)", offset: 0.3 },
+          { opacity: 0, transform: "translateY(-70px) scale(1.2)" }
+        ],
+        { duration: 1800, easing: "ease-out" }
+      );
+      flakes.forEach(function (f) {
+        var size = 10 + Math.random() * 14;
+        var dx = (Math.random() - 0.35) * 300;
+        var up = 70 + Math.random() * 90;
+        f.style.width = f.style.height = size + "px";
+        place(f, hx - size / 2, hy);
+        f.animate(
+          [
+            { opacity: 0, transform: "translate(0,0)" },
+            { opacity: 1, transform: "translate(" + dx * 0.5 + "px," + -up + "px)", offset: 0.35 },
+            { opacity: 0.9, transform: "translate(" + dx * 0.8 + "px," + -up * 0.8 + "px)", offset: 0.55 },
+            { opacity: 0, transform: "translate(" + dx + "px," + (hy * 0.6 - up * 0.2) + "px)" }
+          ],
+          { duration: 2400 + Math.random() * 800, easing: "ease-out" }
+        );
+      });
+    }
+
+    // Selena rolls a ball in from the left. The ball turns as it goes (one
+    // turn per circumference travelled) and ends with its center at endX,
+    // optionally climbing `climb` px up the pile over the last stretch.
+    function roll(ballKey, d, endX, duration, climb) {
+      var ball = rollBalls[ballKey];
+      // Clear the previous roll's ball (it rides in the same mover).
+      Object.keys(rollBalls).forEach(function (key) {
+        hide(rollBalls[key]);
+        rollBalls[key].getAnimations().forEach(function (a) {
+          a.cancel();
+        });
+      });
+      // Smaller balls ride further forward so they stay under her mittens
+      // instead of between her legs.
+      var ballCenter = PUSH_HANDS_X + d / 2 + (B - d) * 0.5;
+      // Smaller balls sit lower than her mittens; she sinks into the snow
+      // bank a little so her hands still meet them.
+      var sink = Math.max(0, Math.min(28, PUSH_HANDS_Y - d + 4));
+      place(ball, ballCenter - d / 2, 0, d);
+      var start = -(ballCenter + d / 2) - 20;
+      var end = endX - ballCenter;
+      var turns = ((end - start) / (Math.PI * d)) * 360;
+      show(push);
+      show(ball);
+      var stop = cycleFrames(pushFrames, 150);
+      var easing = "cubic-bezier(.3,.05,.45,1)";
+      push.animate(
+        [{ transform: "translate(" + start + "px," + sink + "px)" }, { transform: "translate(" + end + "px," + sink + "px)" }],
+        { duration: duration, easing: easing, fill: "forwards" }
+      );
+      ball.animate(
+        climb
+          ? [
+              { transform: "translateY(0) rotate(0deg)" },
+              { transform: "translateY(0) rotate(" + turns * 0.85 + "deg)", offset: 0.85 },
+              { transform: "translateY(" + -climb + "px) rotate(" + turns + "deg)" }
+            ]
+          : [{ transform: "rotate(0deg)" }, { transform: "rotate(" + turns + "deg)" }],
+        { duration: duration, easing: easing, fill: "forwards" }
+      );
+      return function done() {
+        stop();
+        hide(push);
+      };
+    }
+
+    // A snowball travels from Selena's hands up onto the stack.
+    function stack(el) {
+      var dx = layout.liftLeft + LIFT_BALL.x - (parseFloat(el.style.left) + parseFloat(el.style.width) / 2);
+      var dy = LIFT_BALL.y - (parseFloat(el.style.bottom) + parseFloat(el.dataset.h) / 2);
+      show(el);
+      el.animate(
+        [
+          { transform: "translate(" + dx + "px," + -dy + "px) scale(0.75)" },
+          { transform: "translate(" + dx * 0.4 + "px," + (-dy * 0.4 - 70) + "px) scale(0.9)", offset: 0.55 },
+          { transform: "translate(0,0) scale(1)" }
+        ],
+        { duration: 1100, easing: "ease-in-out" }
+      );
+    }
+
+    function pop(el, from) {
+      show(el);
+      el.animate([{ transform: from }, { transform: "none" }], {
+        duration: 450,
+        easing: "cubic-bezier(.3,1.5,.5,1)"
+      });
+    }
+
+    // One of the smaller balls: she rolls it in to her lifting spot, picks
+    // it up and stacks it, then heads off for the next one (or, after the
+    // last ball, stays put to decorate). Returns how long that takes.
+    function fetchAndStack(t, ballKey, piece, puffHeight, staysAfter) {
+      var ROLL_MS = 6000;
+      var d = parseFloat(piece.style.width);
+      at(t, function () {
+        var done = roll(ballKey, d, layout.liftLeft + LIFT_BALL.x + 30, ROLL_MS, 0);
+        at(ROLL_MS, function () {
+          show(lift);
+          done();
+        });
+      });
+      at(t + ROLL_MS + 500, function () {
+        stack(piece);
+      });
+      at(t + ROLL_MS + 1600, function () {
+        puffAt(layout.sx, PILE_LIFT + puffHeight, B * 0.9);
+        if (!staysAfter) hide(lift);
+      });
+      return ROLL_MS + 2000;
+    }
+
+    function play(done) {
+      measure();
+      show(pile);
+      var ROLL_BIG_MS = 8000;
+
+      // Big ball: rolled up onto the pile, where it becomes the base.
+      var doneBig = roll("big", B, layout.sx, ROLL_BIG_MS, PILE_LIFT);
+      show(trot);
+      var stopTrot = cycleFrames(trotFrames, 110);
+      trot.animate(
+        [{ transform: "translateX(" + (-PUSH_W - 300) + "px)" }, { transform: "translateX(" + layout.sitLeft + "px)" }],
+        { duration: ROLL_BIG_MS + 2500, easing: "linear", fill: "forwards" }
+      );
+      at(ROLL_BIG_MS, function () {
+        show(part.base);
+        doneBig();
+        puffAt(layout.sx, PILE_LIFT * 0.5, B * 1.3);
+      });
+      at(ROLL_BIG_MS + 2500, function () {
+        stopTrot();
+        show(sit);
+        hide(trot);
+      });
+
+      // Middle and head: she goes back for each one.
+      var t = ROLL_BIG_MS + 900;
+      t += fetchAndStack(t, "middle", part.middle, B * 0.85);
+      t += fetchAndStack(t, "head", part.head, B * 1.5, true);
+
+      // Decorate while she scoops up a handful of snow.
+      at(t, function () {
+        show(scoop);
+        hide(lift);
+      });
+      var steps = [
+        ["armLeft", "translateX(30%) scale(0.3)"],
+        ["armRight", "translateX(-30%) scale(0.3)"],
+        ["buttons", "scale(0.2)"],
+        ["face", "scale(0.2)"],
+        ["nose", "scale(0.1)"],
+        ["scarf", "translateY(-25%) scale(0.85)"],
+        ["hat", "translateY(-60%)"]
+      ];
+      steps.forEach(function (step, i) {
+        at(t + 500 + i * 420, function () {
+          pop(part[step[0]], step[1]);
+        });
+      });
+      t += 500 + steps.length * 420 + 500;
+
+      // Celebrate: up she gets and tosses the snow, twice.
+      at(t, function () {
+        hide(scoop);
+        show(celebrate);
+        snowToss();
+      });
+      at(t + 1500, snowToss);
+      at(t + 2000 + HOLD_MS, function () {
+        world.classList.add("is-resetting");
+      });
+      at(t + 3000 + HOLD_MS, function () {
+        reset();
+        done();
+      });
+    }
+
+    function reset() {
+      timers.forEach(clearTimeout);
+      cycles.forEach(clearInterval);
+      timers = [];
+      cycles = [];
+      [].forEach.call(world.querySelectorAll(".seasonal-scene-mover, .seasonal-scene-ball"), function (el) {
+        el.getAnimations().forEach(function (a) {
+          a.cancel();
+        });
+      });
+      [].forEach.call(world.querySelectorAll(".is-on"), hide);
+      world.classList.remove("is-resetting");
+    }
+
+    // Only start a cycle when the stage is on screen, the tab is visible,
+    // and decorations are on; a cycle already running just finishes.
+    var visible = false;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        function (entries) {
+          visible = entries[0].isIntersecting;
+        },
+        { threshold: 0.35 }
+      ).observe(stage);
+    } else {
+      visible = true;
+    }
+    function canPlay() {
+      return visible && !document.hidden && !document.documentElement.classList.contains("seasonal-decor-off");
+    }
+    function loop() {
+      if (!canPlay()) {
+        setTimeout(loop, 800);
+        return;
+      }
+      play(loop);
+    }
+
+    Promise.all(pending).then(function () {
+      measure();
+      window.addEventListener("resize", function () {
+        var k = stage.clientHeight / WORLD_H;
+        world.style.transform = "scale(" + k + ")";
+      });
+      if (reducedMotion || layout.compact) {
+        finishedScene();
+        if (!reducedMotion) {
+          setInterval(function () {
+            if (canPlay()) snowToss();
+          }, 8000);
+        }
+        return;
+      }
+      loop();
+    });
+  }
+
+  // Snow-covered version of the homepage hero art, swapped in for the season
+  // (same size and framing as the original, so it floats exactly the same).
+  if (decor.heroSnow) {
+    var heroImg = document.querySelector(".hero-art img");
+    if (heroImg) {
+      var heroPlainSrc = heroImg.getAttribute("src");
+      var heroSnowSrc = "seasonal/" + activeKey + "/decor/" + decor.heroSnow + ".webp";
+      var swapHero = function (off) {
+        heroImg.src = off ? heroPlainSrc : heroSnowSrc;
+      };
+      decorListeners.push(swapHero);
+      swapHero(decorOff);
+    }
+  }
+
+  // Icicle lights hang from two of the seasonal cards (CSS-only, see
+  // seasonal.css); the class just switches them on.
+  if (decor.icicleCards) {
+    document.documentElement.classList.add("seasonal-icicle-cards");
+  }
+
+  // Snow: a pool of soft dots and crystal flakes that drift down and get
+  // re-randomized each time they finish. Skipped entirely for visitors who
+  // ask for reduced motion (the site's blanket rule would otherwise make
+  // them flicker through instantly).
+  if (
+    decor.snow &&
+    decor.snow.length &&
+    !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  ) {
+    var SNOW_POOL_SIZE = window.innerWidth < 600 ? 18 : 38;
+    var SNOW_CRYSTAL_SHARE = 0.35;
+
+    function randomizeFlake(el) {
+      var crystal = el.tagName === "IMG";
+      var size = crystal ? 12 + Math.random() * 10 : 5 + Math.random() * 7;
+      el.style.width = size + "px";
+      el.style.height = size + "px";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
+      el.style.setProperty("--snow-duration", 10 + Math.random() * 9 + "s");
+      el.style.setProperty("--snow-delay", Math.random() * 10 + "s");
+      el.style.setProperty("--snow-drift", (Math.random() < 0.5 ? -1 : 1) * (15 + Math.random() * 35) + "px");
+      el.style.setProperty("--snow-spin", crystal ? 90 + Math.random() * 180 + "deg" : "0deg");
+      el.style.animation = "none";
+      void el.offsetWidth;
+      el.style.animation = "";
+    }
+
+    for (var si = 0; si < SNOW_POOL_SIZE; si++) {
+      var flake;
+      if (si < SNOW_POOL_SIZE * SNOW_CRYSTAL_SHARE) {
+        flake = document.createElement("img");
+        flake.alt = "";
+        flake.src = "seasonal/" + activeKey + "/decor/" + decor.snow[si % decor.snow.length] + ".svg";
+      } else {
+        flake = document.createElement("span");
+      }
+      flake.className = "seasonal-snow";
+      flake.setAttribute("aria-hidden", "true");
+      randomizeFlake(flake);
+      flake.addEventListener("animationend", function (e) {
+        randomizeFlake(e.target);
+      });
+      document.body.appendChild(flake);
+    }
   }
 
   if (decor.squirrel) {

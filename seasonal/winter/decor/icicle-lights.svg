@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="48" viewBox="0 0 120 48">
+  <!-- Strand lengths repeat every 120px, so the tile repeats seamlessly. -->
+  <path d="M0 3Q30 6 60 3T120 3" fill="none" stroke="#5b6f86" stroke-width="1.6"/>
+  <path d="M6 4V20" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="6" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="6" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="6" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="6" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M3.6 19Q6 29 8.4 19Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M18 4V34" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="18" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="18" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="18" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="18" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="18" cy="23" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="18" cy="23" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="18" cy="30" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="18" cy="30" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M15.6 33Q18 43 20.4 33Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M30 4V24" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="30" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="30" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="30" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="30" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M27.6 23Q30 33 32.4 23Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M42 4V40" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="42" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="42" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="42" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="42" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="42" cy="23" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="42" cy="23" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="42" cy="30" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="42" cy="30" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M39.6 39Q42 49 44.4 39Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M54 4V18" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="54" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="54" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M51.6 17Q54 27 56.4 17Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M66 4V30" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="66" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="66" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="66" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="66" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="66" cy="23" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="66" cy="23" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M63.6 29Q66 39 68.4 29Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M78 4V38" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="78" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="78" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="78" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="78" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="78" cy="23" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="78" cy="23" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="78" cy="30" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="78" cy="30" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M75.6 37Q78 47 80.4 37Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M90 4V22" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="90" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="90" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="90" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="90" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M87.6 21Q90 31 92.4 21Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M102 4V32" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="102" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="102" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="102" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="102" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="102" cy="23" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="102" cy="23" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M99.6 31Q102 41 104.4 31Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M114 4V26" stroke="#8aa6c4" stroke-width="0.9"/>
+  <circle cx="114" cy="9" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="114" cy="9" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <circle cx="114" cy="16" r="3.6" fill="#d6ebff" opacity="0.55"/>
+  <circle cx="114" cy="16" r="1.9" fill="#ffffff" stroke="#7fa3cc" stroke-width="0.7"/>
+  <path d="M111.6 25Q114 35 116.4 25Z" fill="#eef7ff" stroke="#7fa3cc" stroke-width="0.7"/>
+</svg>

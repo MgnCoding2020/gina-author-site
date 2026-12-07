@@ -13,3 +13,10 @@ Thumbs.db
 # not themselves used by the site)
 seasonal/fall/decor/scarecrow-ref/
 seasonal/fall/decor/squirrel-ref/
+seasonal/winter/decor/selena-ref/
+seasonal/winter/decor/buttons-ref/
+seasonal/winter/decor/snowman-ref/
+
+# Local tool caches (wrangler dev server, Python)
+node_modules/
+__pycache__/

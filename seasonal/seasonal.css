@@ -597,3 +597,325 @@ html.seasonal-card-accent:not(.seasonal-decor-off) .review-card::after {
   opacity: 0.55;
   pointer-events: none;
 }
+
+/* ---- Winter palette override ---- */
+
+:root {
+  --winter-blue: #3f6ea3;
+  --winter-ice: #9cc0e4;
+  --winter-berry: #c8473d;
+  --winter-gold: #e2b54a;
+}
+
+html.season-winter .seasonal-banner {
+  background: linear-gradient(135deg, rgba(156, 192, 228, 0.2), rgba(200, 71, 61, 0.06));
+}
+
+html.season-winter .seasonal-eyebrow {
+  color: var(--winter-blue);
+}
+
+html.season-winter .seasonal-card {
+  border-color: var(--winter-ice);
+}
+
+/* ---- Winter: curved light string + ribbon bows ---- */
+
+.seasonal-string {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+}
+
+.seasonal-string-edge {
+  position: absolute;
+}
+
+.seasonal-string-edge::before,
+.seasonal-string-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  animation: seasonal-string-twinkle 2.6s ease-in-out infinite;
+}
+
+.seasonal-string-edge::after {
+  animation-delay: -1.3s;
+}
+
+@keyframes seasonal-string-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.seasonal-string-top,
+.seasonal-string-bottom {
+  left: 0;
+  right: 0;
+  height: 26px;
+  background: var(--string-h) repeat-x left top;
+}
+
+.seasonal-string-top {
+  top: 0;
+}
+
+/* Flipped so the bulbs hang up into the page. */
+.seasonal-string-bottom {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+.seasonal-string-top::before,
+.seasonal-string-bottom::before {
+  background: var(--glow-a-h) repeat-x left top;
+}
+
+.seasonal-string-top::after,
+.seasonal-string-bottom::after {
+  background: var(--glow-b-h) repeat-x left top;
+}
+
+/* Side strings start below the top string so the corners don't tangle. */
+.seasonal-string-left,
+.seasonal-string-right {
+  top: 20px;
+  bottom: 20px;
+  width: 26px;
+  background: var(--string-v) repeat-y left top;
+}
+
+.seasonal-string-left {
+  left: 0;
+}
+
+.seasonal-string-right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.seasonal-string-left::before,
+.seasonal-string-right::before {
+  background: var(--glow-a-v) repeat-y left top;
+}
+
+.seasonal-string-left::after,
+.seasonal-string-right::after {
+  background: var(--glow-b-v) repeat-y left top;
+}
+
+.seasonal-ribbon {
+  position: absolute;
+  top: -6px;
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 2px 3px rgba(80, 20, 15, 0.25));
+}
+
+.seasonal-ribbon-left {
+  left: -6px;
+}
+
+.seasonal-ribbon-right {
+  right: -6px;
+  transform: scaleX(-1);
+}
+
+/* Phones: a smaller string, so the bulbs stay clear of the site name in
+   the header. */
+@media (max-width: 600px) {
+  .seasonal-string-top,
+  .seasonal-string-bottom,
+  .seasonal-string-edge.seasonal-string-top::before,
+  .seasonal-string-edge.seasonal-string-top::after,
+  .seasonal-string-edge.seasonal-string-bottom::before,
+  .seasonal-string-edge.seasonal-string-bottom::after {
+    height: 16px;
+    background-size: auto 16px;
+  }
+  .seasonal-string-left,
+  .seasonal-string-right,
+  .seasonal-string-edge.seasonal-string-left::before,
+  .seasonal-string-edge.seasonal-string-left::after,
+  .seasonal-string-edge.seasonal-string-right::before,
+  .seasonal-string-edge.seasonal-string-right::after {
+    width: 16px;
+    background-size: 16px auto;
+  }
+  .seasonal-ribbon {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+html.seasonal-decor-off .seasonal-string {
+  display: none;
+}
+
+/* ---- Winter: falling snow ---- */
+
+@keyframes seasonal-snow-fall {
+  0% {
+    transform: translate(0, -5vh) rotate(0deg);
+  }
+  50% {
+    transform: translate(var(--snow-drift, 30px), 50vh) rotate(calc(var(--snow-spin, 0deg) / 2));
+  }
+  100% {
+    transform: translate(0, 105vh) rotate(var(--snow-spin, 0deg));
+  }
+}
+
+.seasonal-snow {
+  position: fixed;
+  top: 0;
+  z-index: 54;
+  pointer-events: none;
+  animation-name: seasonal-snow-fall;
+  animation-duration: var(--snow-duration, 14s);
+  animation-delay: var(--snow-delay, 0s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+/* Soft dots: white with a cool edge so they still show on the cream page. */
+span.seasonal-snow {
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #f2f8ff 55%, #cfe2f6 100%);
+  box-shadow: 0 0 2px 1px rgba(79, 120, 168, 0.35);
+}
+
+img.seasonal-snow {
+  filter: drop-shadow(0 1px 2px rgba(63, 110, 163, 0.35));
+}
+
+html.seasonal-decor-off .seasonal-snow {
+  display: none;
+}
+
+/* ---- Winter: icicle lights under two cards ---- */
+
+/* The first and last cards get a string hanging from their bottom edge.
+   The extra room goes on the grid's row gap (not on those two cards), so
+   every card in a row keeps the same height and the strings stay clear of
+   whatever sits below once the grid wraps. */
+html.seasonal-icicle-cards:not(.seasonal-decor-off) .seasonal-card-grid {
+  row-gap: 52px;
+  margin-bottom: 3rem;
+}
+
+html.seasonal-icicle-cards:not(.seasonal-decor-off) .seasonal-card:first-child::after,
+html.seasonal-icicle-cards:not(.seasonal-decor-off) .seasonal-card:last-child::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 8px;
+  right: 8px;
+  height: 48px;
+  background: url("winter/decor/icicle-lights.svg") repeat-x left top;
+  pointer-events: none;
+  animation: seasonal-icicle-shimmer 3.2s ease-in-out infinite;
+}
+
+html.seasonal-icicle-cards .seasonal-card:last-child::after {
+  animation-delay: 1.6s;
+  background-position: 60px top;
+}
+
+@keyframes seasonal-icicle-shimmer {
+  0%,
+  100% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 1px rgba(120, 170, 225, 0.4));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(120, 170, 225, 0.9));
+  }
+}
+
+/* ---- Winter: snowman scene ---- */
+
+/* Reserved strip between the banner and the cards. The world inside is laid
+   out in sprite pixels and scaled down to the strip's height (seasonal.js). */
+.seasonal-scene {
+  position: relative;
+  height: clamp(170px, 19vw, 250px);
+  margin: -0.5rem 0 1.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A soft snow drift for everyone to stand on. */
+.seasonal-scene::before {
+  content: "";
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  height: 18%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(to bottom, #ffffff, #eef5fc);
+  box-shadow: 0 -2px 10px rgba(120, 160, 205, 0.25);
+}
+
+.seasonal-scene-world {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 640px;
+  transform-origin: 0 100%;
+}
+
+.seasonal-scene-mover {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.seasonal-scene img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.seasonal-scene .is-on {
+  opacity: 1;
+}
+
+/* Animation frames swap instantly; only whole poses cross-fade. */
+.seasonal-scene img.seasonal-scene-frame {
+  transition: none;
+}
+
+.seasonal-scene-world.is-resetting .is-on {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+html.seasonal-decor-off .seasonal-scene {
+  display: none;
+}
+
+/* Snow flung up in the celebration toss. */
+.seasonal-scene-flake {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffffff, #e8f2fc 70%, #c4d9ef);
+  box-shadow: 0 0 3px rgba(79, 120, 168, 0.4);
+  opacity: 0;
+}
