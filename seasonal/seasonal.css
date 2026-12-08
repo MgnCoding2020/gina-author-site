@@ -711,6 +711,85 @@ html.season-winter .seasonal-card {
   background: var(--glow-b-v) repeat-y left top;
 }
 
+/* The chase: a bright glow on every bulb, masked so only a soft window
+   about 2-3 bulbs wide shows, repeating every 12 bulbs (600px). The window
+   slides along each edge, clockwise around the page, so bulbs brighten one
+   after another and fade as it passes. The glow tile is 7px taller than the
+   string on each side so the bigger glow isn't clipped. */
+.seasonal-string-pulse {
+  position: absolute;
+  --chase-window: linear-gradient(var(--chase-dir), transparent 0, transparent 66%, #000 82%, #000 88%, transparent 100%);
+  -webkit-mask-image: var(--chase-window);
+  mask-image: var(--chase-window);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  animation: 4.8s linear infinite;
+}
+
+.seasonal-string-top .seasonal-string-pulse,
+.seasonal-string-bottom .seasonal-string-pulse {
+  --chase-dir: 90deg;
+  inset: -7px 0;
+  background: var(--pulse-h) repeat-x left top;
+  -webkit-mask-size: 600px 100%;
+  mask-size: 600px 100%;
+}
+
+.seasonal-string-left .seasonal-string-pulse,
+.seasonal-string-right .seasonal-string-pulse {
+  --chase-dir: 180deg;
+  inset: 0 -7px;
+  background: var(--pulse-v) repeat-y left top;
+  -webkit-mask-size: 100% 600px;
+  mask-size: 100% 600px;
+}
+
+/* Clockwise: along the top to the right, down the right side, along the
+   bottom to the left, up the left side. (The bottom and right strips are
+   mirrored only across the other axis, so their direction is unchanged.) */
+.seasonal-string-top .seasonal-string-pulse {
+  animation-name: seasonal-chase-forward-x;
+}
+
+.seasonal-string-right .seasonal-string-pulse {
+  animation-name: seasonal-chase-forward-y;
+}
+
+.seasonal-string-bottom .seasonal-string-pulse {
+  animation-name: seasonal-chase-back-x;
+}
+
+.seasonal-string-left .seasonal-string-pulse {
+  animation-name: seasonal-chase-back-y;
+}
+
+@keyframes seasonal-chase-forward-x {
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 600px 0; mask-position: 600px 0; }
+}
+
+@keyframes seasonal-chase-back-x {
+  from { -webkit-mask-position: 600px 0; mask-position: 600px 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+@keyframes seasonal-chase-forward-y {
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 0 600px; mask-position: 0 600px; }
+}
+
+@keyframes seasonal-chase-back-y {
+  from { -webkit-mask-position: 0 600px; mask-position: 0 600px; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+/* A still page for reduced motion: no chase (the twinkle already stops). */
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-string-pulse {
+    display: none;
+  }
+}
+
 .seasonal-ribbon {
   position: absolute;
   top: -6px;
@@ -752,6 +831,17 @@ html.season-winter .seasonal-card {
   .seasonal-ribbon {
     width: 42px;
     height: 42px;
+  }
+  /* The pulse tile scaled like the string (16/26), its overhang too. */
+  .seasonal-string-top .seasonal-string-pulse,
+  .seasonal-string-bottom .seasonal-string-pulse {
+    inset: -4.3px 0;
+    background-size: auto 24.6px;
+  }
+  .seasonal-string-left .seasonal-string-pulse,
+  .seasonal-string-right .seasonal-string-pulse {
+    inset: 0 -4.3px;
+    background-size: 24.6px auto;
   }
 }
 
